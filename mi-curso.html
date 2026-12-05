@@ -125,17 +125,14 @@ function mejorTema(c,id,tema){try{const evs=(c.evaluaciones||[]).filter(e=>e.tem
 function ultimaInstanciaTema(c,id,tema){try{const evs=(c.evaluaciones||[]).filter(e=>e.tema===tema);let ult=null;evs.forEach(e=>{const v=notaDe(((c.notas||{})[id]||{})[e.id]);if(v!=null&&v!=='')ult=v});return ult}catch(e){return null}}
 function temaAprobado(c,id,tema){
  const evs=(c.evaluaciones||[]).filter(e=>e.tema===tema);
- let ult=null,best=null,hayTEP=false,hayNumBaja=false;
+ let ult=null,best=null;
  evs.forEach(e=>{const v=notaDe(((c.notas||{})[id]||{})[e.id]);if(v==null||v==='')return;ult=v;
   const n=parseNum(v);
-  if(n!=null){if(best==null||n>best)best=n;if(n<APROB)hayNumBaja=true}
-  else{const u=String(v).toUpperCase();if(u==='TEP')hayTEP=true}
+  if(n!=null&&(best==null||n>best))best=n;
  });
  if(ult==null)return false;
  if(String(ult).toUpperCase()==='TEA')return true;
- if(hayTEP||hayNumBaja)return false;
- if(best!=null&&best>=APROB)return true;
- return false;
+ return best!=null&&best>=APROB;
 }
 function temasPend(c,id){return temasEvaluados(c).filter(t=>!temaAprobado(c,id,t))}
 
@@ -147,17 +144,14 @@ function notasMateriaEval(c,id,m,e){const notas=(c.notas||{})[id]||{};return esL
 function mejorTemaMateria(c,id,m,tema){try{const evs=(m.evaluaciones||[]).filter(e=>e.tema===tema);let best=null;evs.forEach(e=>notasMateriaEval(c,id,m,e).forEach(v=>{const n=parseNum(notaDe(v));if(n!=null&&(best==null||n>best))best=n}));return best}catch(e){return null}}
 function temaAprobadoMateria(c,id,m,tema){
  const evs=(m.evaluaciones||[]).filter(e=>e.tema===tema);
- let ult=null,best=null,hayTEP=false,hayNumBaja=false;
+ let ult=null,best=null;
  evs.forEach(e=>notasMateriaEval(c,id,m,e).forEach(nota=>{const v=notaDe(nota);if(v==null||v==='')return;ult=v;
   const n=parseNum(v);
-  if(n!=null){if(best==null||n>best)best=n;if(n<APROB)hayNumBaja=true}
-  else{const u=String(v).toUpperCase();if(u==='TEP')hayTEP=true}
+  if(n!=null&&(best==null||n>best))best=n;
  }));
  if(ult==null)return false;
  if(String(ult).toUpperCase()==='TEA')return true;
- if(hayTEP||hayNumBaja)return false;
- if(best!=null&&best>=APROB)return true;
- return false;
+ return best!=null&&best>=APROB;
 }
 function temasPendMateria(c,id,m){return temasDeMateria(m).filter(t=>!temaAprobadoMateria(c,id,m,t))}
 
