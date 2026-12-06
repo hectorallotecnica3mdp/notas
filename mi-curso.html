@@ -645,7 +645,7 @@ function prepararPlantillaPadres(){
  const notasAntes="m.notas.map(x=>`<div class=item><span>${esc(x[0])}</span>${nota(x[1])}</div>`).join('')";
  const notasDespues=`m.notas.map((x,i)=>{const siguiente=m.notas[i+1],tema=x[2]||String(x[0]).split(' · ')[0],temaSiguiente=siguiente&&(siguiente[2]||String(siguiente[0]).split(' · ')[0]),separar=siguiente&&tema!==temaSiguiente;return \`<div class="item \${separar?'tema-final':''}"><span>\${esc(x[0])}</span>\${nota(x[1])}</div>\`}).join('')`;
  const cierreAntes='if(m.cierres&&Object.keys(m.cierres).length){';
- const cierreDespues=`if(m.cierreResumen){const q=m.cierreResumen;h+='<div style="margin-top:10px"><b>Cierres</b></div><div class=cierre-wrap><table class=cierre-table><thead><tr><th></th><th>nota</th><th>DIC</th><th>FEB</th><th>Final</th><th>Estado</th></tr></thead><tbody><tr><th>Cierre</th><td>'+nota(q.nota)+'</td><td>'+nota(q.DIC)+'</td><td>'+nota(q.FEB)+'</td><td>'+nota(q.Final)+'</td><td>'+esc(q.Estado)+'</td></tr></tbody></table></div>'}else if(m.cierres&&Object.keys(m.cierres).length){`;
+ const cierreDespues=`if(m.cierreResumen){const q=m.cierreResumen;h+='<div style="margin-top:10px"><b>Cierres</b></div><div class=cierre-wrap><table class=cierre-table><thead><tr><th></th><th>1er</th><th>2do</th><th>3er</th><th>4to</th><th>nota</th><th>DIC</th><th>FEB</th><th>Final</th><th>Estado</th></tr></thead><tbody><tr><th>Cierre</th><td>'+nota(q['1er']??'—')+'</td><td>'+nota(q['2do']??'—')+'</td><td>'+nota(q['3er']??'—')+'</td><td>'+nota(q['4to']??'—')+'</td><td>'+nota(q.nota)+'</td><td>'+nota(q.DIC)+'</td><td>'+nota(q.FEB)+'</td><td>'+nota(q.Final)+'</td><td>'+esc(q.Estado)+'</td></tr></tbody></table></div>'}else if(m.cierres&&Object.keys(m.cierres).length){`;
  const cambios=[
   ['.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd)}.item:last-child{border:0}',
    '.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd)}.item:last-child{border:0}.item.tema-final{border-bottom:2px solid var(--mu);margin-bottom:4px;padding-bottom:10px}.cierre-wrap{overflow-x:auto}.cierre-table{width:100%;border-collapse:collapse;font-size:13px}.cierre-table th,.cierre-table td{border-bottom:1px solid var(--bd);padding:7px 4px;text-align:center}.cierre-table th:first-child,.cierre-table td:first-child{text-align:left}'],
@@ -914,7 +914,7 @@ function pubPayload(c,s){
    const prac=(m.practicas||[]).map(pr=>{const hechos=(c.practicasHechas||{})[s.id]||[];const partes=[...Array(pr.partes)].map((_,i)=>hechos.includes(pr.id+'_'+(i+1)));return {nombre:pr.nombre,partes,total:pr.partes}});
    const cie={};(m.cierres||[]).forEach(k=>{const v=(c.cierres||{})[s.id]?.[m.id+'_'+k];if(v!=null&&v!=='')cie[k]=v});
    const final=cierreFinalMateria(c,s.id,m),notaCierre=cierreNotaCuartoPeriodo({'2do':cie['2do'],'4to':cie['4to']});
-   const cierreResumen=cierreCuartoPeriodoCurso(c)&&Object.keys(cie).length?{nota:notaCierre??'—',DIC:cie.DIC??cie.dic??'—',FEB:cie.FEB??cie.feb??'—',Final:final.prom??'—',Estado:final.estado}:null;
+   const cierreResumen=cierreCuartoPeriodoCurso(c)&&Object.keys(cie).length?{'1er':cie['1er']??'—','2do':cie['2do']??'—','3er':cie['3er']??cie['3ro']??'—','4to':cie['4to']??'—',nota:notaCierre??'—',DIC:cie.DIC??cie.dic??'—',FEB:cie.FEB??cie.feb??'—',Final:final.prom??'—',Estado:final.estado}:null;
    return {id:m.id,nombre:m.nombre,notas,practicas:prac,cierres:cie,cierreResumen,rec:temasPendMateria(c,s.id,m),fot:fotPayload(c,s.id,m.evaluaciones||[])};
   });
  }else{
@@ -922,7 +922,7 @@ function pubPayload(c,s){
   const conCirc=usaCirc(c);
   const circ=conCirc?catArr().map(x=>{const id='c'+String(x.nro).padStart(2,'0');return[x.nro+' — '+x.nombre,circHechos(c,s.id).includes(id)]}):[];
   const cie=(c.cierres||{})[s.id]||{},final=cierreFinal(c,s.id),notaCierre=cierreNotaCuartoPeriodo(cie);
-  const cierreResumen=cierreCuartoPeriodoCurso(c)&&Object.values(cie).some(v=>v!=null&&v!=='')?{nota:notaCierre??'—',DIC:cie.DIC??cie.dic??'—',FEB:cie.FEB??cie.feb??'—',Final:final.prom??'—',Estado:final.estado}:null;
+  const cierreResumen=cierreCuartoPeriodoCurso(c)&&Object.values(cie).some(v=>v!=null&&v!=='')?{'1er':cie['1er']??'—','2do':cie['2do']??'—','3er':cie['3er']??cie['3ro']??'—','4to':cie['4to']??'—',nota:notaCierre??'—',DIC:cie.DIC??cie.dic??'—',FEB:cie.FEB??cie.feb??'—',Final:final.prom??'—',Estado:final.estado}:null;
   materias=[{id:'unica',nombre:c.materia||'Materia',notas:gr,practicas:[],cierres:cie,cierreResumen,circuitos:circ,rec:temasPend(c,s.id),fot}];
  }
  return{n:s.nombre,c:c.nombre,m:c.materia||'',u:td(),p,a,t,last:last.slice(-12).reverse(),materias,obs:obsPublic(c,s.id)};
